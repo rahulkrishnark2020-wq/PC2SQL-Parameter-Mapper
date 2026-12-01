@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PC2SQL – Parameter Mapper</title>
+<style>
+:root{--bg:#faf9f6;--surface:#fff;--text:#1f1e1b;--muted:#6b6962;--line:#e2dfd8;--accent:#c4552d;--accent-text:#fff;--code:#f3f1ec;--tc:#8a8780;--tj:#2a7596;--ts:#3f7d31;--tk:#c4552d;--tn:#9a6b00;--ok:#2e7d32;--warn:#b7791f;--bad:#c0392b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1b1a18;--surface:#252421;--text:#ece9e2;--muted:#9a978e;--line:#3a3834;--accent:#e07a52;--accent-text:#1b1a18;--code:#2d2c28;--tc:#8a8780;--tj:#6fb0cc;--ts:#8bc277;--tk:#e07a52;--tn:#e0b050;--ok:#7bc47f;--warn:#e0b050;--bad:#ef8a7c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1b1a18;--surface:#252421;--text:#ece9e2;--muted:#9a978e;--line:#3a3834;--accent:#e07a52;--accent-text:#1b1a18;--code:#2d2c28;--tc:#8a8780;--tj:#6fb0cc;--ts:#8bc277;--tk:#e07a52;--tn:#e0b050;--ok:#7bc47f;--warn:#e0b050;--bad:#ef8a7c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);line-height:1.5}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.5rem;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 20px}
+h2{font-size:1.05rem;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+h2 .n{background:var(--accent);color:var(--accent-text);border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:.85rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+label{display:block;font-size:.85rem;font-weight:600;margin:0 0 6px}
+input[type=text]{width:100%;box-sizing:border-box;background:var(--code);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{font:inherit;font-weight:600;border-radius:8px;padding:8px 14px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-text);border-color:var(--accent)}
+button.big{font-size:1.05rem;padding:12px 28px;letter-spacing:.04em}
+button:disabled{opacity:.5;cursor:not-allowed}
+.meta{color:var(--muted);font-size:.82rem}
+.files{list-style:none;margin:8px 0 0;padding:0}
+.files li{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--code);border-radius:8px;padding:5px 10px;margin-top:4px;font-size:.85rem}
+.files button{padding:0 8px;font-size:1rem;line-height:1.5}
+.ed{display:flex;height:var(--h,300px);border:1px solid var(--line);border-radius:8px;background:var(--code);font:.82rem/1.5 ui-monospace,Menlo,Consolas,monospace;overflow:hidden}
+.ed .gt{width:46px;box-sizing:border-box;padding:10px 8px 24px 0;text-align:right;color:var(--muted);overflow:hidden;white-space:pre;border-right:1px solid var(--line);user-select:none}
+.ed .bd{position:relative;flex:1;overflow:hidden}
+.ed pre.hl,.ed textarea{position:absolute;inset:0;margin:0;padding:10px 10px 24px;font:inherit;line-height:inherit;white-space:pre;tab-size:2;border:0;box-sizing:border-box;letter-spacing:0}
+.ed pre.hl{overflow:hidden;pointer-events:none;color:var(--text)}
+.ed textarea{overflow:auto;background:transparent;color:transparent;caret-color:var(--text);resize:none;outline:none}
+.ed textarea::placeholder{color:var(--muted)}
+.ed textarea::selection{background:rgba(196,85,45,.3)}
+.c{color:var(--tc);font-style:italic}.j{color:var(--tj)}.s{color:var(--ts)}.k{color:var(--tk)}.n{color:var(--tn)}
+.msg{border-radius:8px;padding:10px 14px;margin-top:12px;font-size:.88rem;border:1px solid var(--line)}
+.msg ul{margin:6px 0 0;padding-left:20px}.msg.bad{border-color:var(--bad)}.msg.warn{border-color:var(--warn)}
+.prog{height:6px;background:var(--code);border-radius:3px;overflow:hidden;margin-top:12px;display:none}.prog div{height:100%;width:0;background:var(--accent);transition:width .2s}
+.grid{display:grid;grid-template-columns:230px 1fr;gap:16px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.nav button{display:flex;width:100%;justify-content:space-between;gap:8px;text-align:left;margin-bottom:6px;font-weight:500;font-size:.85rem}
+.nav button.on{border-color:var(--accent);background:var(--code)}
+.nav span.nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bg{font-size:.72rem;font-weight:700;border-radius:10px;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.bg.ok{color:var(--ok)}.bg.warn{color:var(--warn)}.bg.bad{color:var(--bad)}.bg.none{color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{background:var(--code);border-radius:8px;padding:4px 10px;font-size:.82rem}
+table{width:100%;border-collapse:collapse;font-size:.82rem}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+th{color:var(--muted);font-size:.74rem;text-transform:uppercase}
+details summary{cursor:pointer;font-weight:600;font-size:.85rem}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:8px;font-size:.88rem;z-index:20;display:none}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:16px}
+.ov .box{background:var(--surface);border:1px solid var(--warn);border-radius:12px;padding:20px;max-width:520px;max-height:80vh;overflow:auto}
+</style>
+<script src="local-shim.js"></script>
+</head>
+<body>
+<main>
+<h1>PC2SQL Parameter Mapper</h1>
+<p class="sub">Replace <code>model_param('…')</code> references in converted dbt SQL with the real values from Informatica parameter files. Your original files are never changed.</p>
+
+<div class="card">
+  <h2><span class="n">1</span>Upload SQL models</h2>
+  <div class="two">
+    <div><label>Copy and paste SQL</label><div id="edSql"></div>
+      <div class="bar"><input type="text" id="pname" placeholder="Model file name for pasted SQL (e.g. stg_account)" style="max-width:380px"></div></div>
+    <div><label>Choose SQL files</label>
+      <input type="file" id="fSql" accept=".sql,.txt" multiple hidden>
+      <button id="bSql">Choose SQL files</button> <span class="meta">Multiple files allowed</span>
+      <ul class="files" id="lSql"></ul></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="n">2</span>Upload parameter files</h2>
+  <div class="two">
+    <div><label>Copy and paste parameter file</label><div id="edPar"></div></div>
+    <div><label>Choose parameter files</label>
+      <input type="file" id="fPar" multiple hidden>
+      <button id="bPar">Choose parameter files</button> <span class="meta">.par, .txt, .ini or any plain-text file</span>
+      <ul class="files" id="lPar"></ul></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2><span class="n">3</span>Start mapping</h2>
+  <div class="two">
+    <div><label for="cFolder">Folder (optional)</label><input type="text" id="cFolder" placeholder="e.g. EDW_DCX"></div>
+    <div><label for="cWf">Workflow (optional)</label><input type="text" id="cWf" placeholder="e.g. wf_DCXBI"></div>
+    <div><label for="cSt">Session (optional, otherwise read from the SQL header)</label><input type="text" id="cSt" placeholder="e.g. s_m_STG_application"></div>
+  </div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:500"><input type="checkbox" id="useCte" checked> Replace direct table references (FROM schema.table) with CTE names</label>
+  <details style="margin-top:12px"><summary>Mapping rules and precedence</summary>
+    <ol class="meta">
+      <li>Most specific wins: Session section, then Workflow, then Folder, then Global.</li>
+      <li>Section matching ignores case (<code>[Folder.WF:wf.ST:s]</code>, <code>[Folder.Name]</code>, <code>[Global]</code>). Parameter names match ignoring case and a leading $ or $$.</li>
+      <li>Duplicate definitions: the later one wins, and a warning is shown.</li>
+      <li>If no folder, workflow or session is known, a parameter defined only in scoped sections is used only when all definitions agree; otherwise it stays unmapped.</li>
+      <li>Missing, empty or ambiguous parameters are never replaced: the original reference stays in the SQL and is reported.</li>
+      <li><code>{{ model_param('X') }}</code> becomes the plain value. A <code>model_param('X')</code> inside another Jinja expression becomes a quoted string.</li>
+      <li>CTE option: after mapping, each <code>FROM</code>/<code>JOIN</code> on a schema-qualified table (such as <code>edw_dcx_shadow.stg_sfmc_emailjob</code>) is declared once as an import CTE named after the table (<code>select *</code>, no filtering) and the query uses the CTE name. Jinja <code>ref()</code>/<code>source()</code> calls, comments and strings are not touched.</li>
+    </ol></details>
+  <div class="bar"><button class="primary big" id="go">START MAPPING</button><button id="reset">Clear all</button><span class="meta" id="status"></span></div>
+  <div class="prog" id="prog"><div id="pbar"></div></div>
+  <div id="msgs"></div>
+</div>
+
+<div class="card" id="res" style="display:none">
+  <h2><span class="n">4</span>Mapping results</h2>
+  <div id="banner"></div>
+  <div class="grid"><div class="nav" id="nav"></div><div id="detail"></div></div>
+</div>
+
+<div class="card" id="exp" style="display:none">
+  <h2><span class="n">5</span>Export</h2>
+  <div class="bar" style="margin-top:0"><button class="primary" id="dlAll">DOWNLOAD ALL (ZIP)</button>
+  <span class="meta">Per-model COPY SQL, DOWNLOAD SQL and VIEW MAPPING are on each model above. DOWNLOAD SQL saves the .sql file; DOWNLOAD ALL saves a ZIP.</span></div>
+</div>
+</main>
+<div class="toast" id="toast"></div>
+<div class="ov" id="ov"><div class="box" id="ovb"></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const h = (t, a = {}, ...c) => { const e = document.createElement(t); for (const k in a) { if (k === 'class') e.className = a[k]; else if (k.startsWith('on')) e.addEventListener(k.slice(2), a[k]); else e.setAttribute(k, a[k]); } c.flat().forEach(x => e.append(x)); return e; };
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const sp = (c, s) => '<span class="' + c + '">' + esc(s) + '</span>';
+const KW = new Set('select from where join left right inner outer full cross on and or not in is null as with group by order having union all distinct case when then else end limit over partition between like insert into values update set delete create table view using exists asc desc cast coalesce current_timestamp'.split(' '));
+
+function hlSql(t) {
+  const re = /(--[^\n]*|\/\*[\s\S]*?\*\/)|(\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}|\{#[\s\S]*?#\})|('(?:[^']|'')*')|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
+  let o = '', last = 0, m;
+  while ((m = re.exec(t))) {
+    o += esc(t.slice(last, m.index));
+    o += m[1] ? sp('c', m[0]) : m[2] ? sp('j', m[0]) : m[3] ? sp('s', m[0]) : m[4] ? sp('n', m[0]) : KW.has(m[5].toLowerCase()) ? sp('k', m[0]) : esc(m[0]);
+    last = re.lastIndex;
+  }
+  return o + esc(t.slice(last));
+}
+function hlPar(t) {
+  return t.split('\n').map(l => {
+    const s = l.trim();
+    if (/^[#;]/.test(s)) return sp('c', l);
+    if (/^\[.*\]$/.test(s)) return sp('k', l);
+    const i = l.indexOf('=');
+    return i > 0 ? sp('j', l.slice(0, i)) + '=' + sp('s', l.slice(i + 1)) : esc(l);
+  }).join('\n');
+}
+
+function mkEditor(host, o = {}) {
+  const gt = h('div', { class: 'gt' }), pre = h('pre', { class: 'hl' });
+  const ta = h('textarea', { spellcheck: 'false', wrap: 'off', autocomplete: 'off' });
+  host.className = 'ed'; if (o.h) host.style.setProperty('--h', o.h);
+  host.replaceChildren(gt, h('div', { class: 'bd' }, pre, ta));
+  const hl = o.lang === 'par' ? hlPar : hlSql;
+  const draw = () => { const v = ta.value; pre.innerHTML = hl(v) + '\n'; gt.textContent = Array.from({ length: v.split('\n').length }, (_, i) => i + 1).join('\n'); };
+  ta.addEventListener('input', () => { draw(); if (o.onInput) o.onInput(ta.value); });
+  ta.addEventListener('scroll', () => { pre.scrollTop = ta.scrollTop; pre.scrollLeft = ta.scrollLeft; gt.scrollTop = ta.scrollTop; });
+  ta.addEventListener('keydown', e => { if (e.key === 'Tab' && !ta.readOnly) { e.preventDefault(); document.execCommand('insertText', false, '  '); } });
+  ta.readOnly = !!o.readOnly; if (o.placeholder) ta.placeholder = o.placeholder; if (o.value) ta.value = o.value; draw();
+  return { get value() { return ta.value; }, set value(v) { ta.value = v; draw(); }, setReadOnly(b) { ta.readOnly = b; } };
+}
+
+let sqlFiles = [], parFiles = [], results = [], sel = 0, uid = 0, ctrlBusy = false;
+const edSql = mkEditor($('edSql'), { placeholder: 'Paste converted dbt SQL here…' });
+const edPar = mkEditor($('edPar'), { lang: 'par', placeholder: '[Global]\nParam_X=INDIA\n\n[EDW_DCX.WF:wf_DCXBI]\nParam_Batch_ID=1386' });
+
+let tt; function toast(m) { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(tt); tt = setTimeout(() => t.style.display = 'none', 2600); }
+async function copy(text) {
+  try { await navigator.clipboard.writeText(text); } catch (e) { const t = h('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+  toast('SQL copied to clipboard');
+}
+
+function list(ul, arr) {
+  ul.replaceChildren(...arr.map(f => h('li', {}, h('span', {}, f.name + '  ·  ' + (f.text.length / 1024).toFixed(1) + ' KB'),
+    h('button', { title: 'Remove', onclick: () => { arr.splice(arr.indexOf(f), 1); list(ul, arr); } }, '×'))));
+}
+async function addFiles(input, arr, ul) {
+  for (const f of input.files) {
+    const text = await f.text();
+    if (text.includes('\u0000')) { showMsgs([f.name + ' is not a plain-text file.'], []); continue; }
+    arr.push({ id: ++uid, name: f.name, path: f.webkitRelativePath || f.name, text });
+  }
+  input.value = ''; list(ul, arr);
+}
+$('bSql').onclick = () => $('fSql').click(); $('bPar').onclick = () => $('fPar').click();
+$('fSql').onchange = e => addFiles(e.target, sqlFiles, $('lSql')); $('fPar').onchange = e => addFiles(e.target, parFiles, $('lPar'));
+
+function showMsgs(errs, warns) {
+  const m = $('msgs'); m.replaceChildren();
+  if (errs.length) m.append(h('div', { class: 'msg bad' }, h('b', {}, 'Cannot continue'), h('ul', {}, errs.map(e => h('li', {}, e)))));
+  if (warns.length) m.append(h('div', { class: 'msg warn' }, h('b', {}, 'Warnings (' + warns.length + ')'), h('ul', {}, warns.slice(0, 40).map(e => h('li', {}, e))), warns.length > 40 ? h('div', { class: 'meta' }, '…and ' + (warns.length - 40) + ' more') : ''));
+}
+
+// ---------- parameter file parsing ----------
+function parseSection(raw) {
+  if (raw.toLowerCase() === 'global') return { level: 0 };
+  const t = raw.split('.').map(x => x.trim()), sc = { level: 1, folder: t.shift(), wf: '', st: '', name: '' }, rest = [];
+  t.forEach(x => { const m = /^(wf|st|wt|ws):(.*)$/i.exec(x); if (!m) rest.push(x); else if (m[1].toLowerCase() === 'wf') sc.wf = m[2].trim(); else if (m[1].toLowerCase() === 'st') sc.st = m[2].trim(); });
+  if (!sc.wf && !sc.st && rest.length) sc.name = rest.join('.');
+  return sc;
+}
+function parseParams(srcs) {
+  const defs = [], warns = [], errs = [];
+  srcs.forEach(s => {
+    let sec = 'Global', valid = 0;
+    s.text.split(/\r?\n/).forEach((line, i) => {
+      const t = line.trim(); if (!t || /^[#;]/.test(t)) return;
+      const sm = /^\[(.+)\]$/.exec(t); if (sm) { sec = sm[1].trim(); return; }
+      const eq = t.indexOf('='); const k = eq > 0 ? t.slice(0, eq).trim().replace(/^\$+/, '') : '';
+      if (!k) { warns.push(s.name + ' line ' + (i + 1) + ': not a valid definition ("' + t.slice(0, 40) + '")'); return; }
+      let v = t.slice(eq + 1).trim(); if (v.length > 1 && /^(["']).*\1$/.test(v)) v = v.slice(1, -1);
+      if (v === '') { warns.push(s.name + ' line ' + (i + 1) + ': ' + k + ' has an empty value and was ignored'); return; }
+      valid++; defs.push({ k, key: k.toLowerCase(), v, sec, scope: parseSection(sec), file: s.name, line: i + 1 });
+    });
+    if (!valid) errs.push(s.name + ': no valid parameter definitions found');
+  });
+  const seen = {};
+  defs.forEach(d => { const id = d.key + '|' + d.sec.toLowerCase(), p = seen[id];
+    if (p) warns.push('Duplicate ' + d.k + ' in [' + d.sec + ']: ' + (p.v === d.v ? 'same value repeated' : '"' + p.v + '" (' + p.file + ':' + p.line + ') replaced by "' + d.v + '" (' + d.file + ':' + d.line + ')'));
+    seen[id] = d; });
+  return { defs, warns, errs };
+}
+
+// ---------- mapping ----------
+const LV = ['Global', 'Folder', 'Workflow', 'Session'];
+function applies(sc, ctx) {
+  if (sc.level === 0) return 0;
+  const eq = (a, b) => a.toLowerCase() === b.toLowerCase();
+  if (sc.folder && ctx.folder && !eq(sc.folder, ctx.folder)) return -1;
+  if (sc.st) return ctx.st && eq(sc.st, ctx.st) && !(sc.wf && ctx.wf && !eq(sc.wf, ctx.wf)) ? 3 : -1;
+  if (sc.wf) return ctx.wf && eq(sc.wf, ctx.wf) ? 2 : -1;
+  if (sc.name) return ctx.st && eq(sc.name, ctx.st) ? 3 : ctx.wf && eq(sc.name, ctx.wf) ? 2 : -1;
+  return ctx.folder ? 1 : -1;
+}
+function resolve(key, defs, ctx) {
+  const c = defs.filter(d => d.key === key);
+  if (!c.length) return { status: 'missing', note: 'Not defined in any parameter file' };
+  let best = -1, pick = null, conflict = false;
+  c.forEach(d => { const lv = applies(d.scope, ctx); if (lv < 0) return;
+    if (lv > best) { best = lv; pick = d; conflict = false; } else if (lv === best) { if (d.v !== pick.v) conflict = true; pick = d; } });
+  if (pick) return { value: pick.v, def: pick, status: 'mapped', note: LV[best] + (conflict ? ' (conflicting values at the same level; last one used)' : '') };
+  const none = !ctx.folder && !ctx.wf && !ctx.st, vals = [...new Set(c.map(d => d.v))];
+  if (none && vals.length === 1) return { value: vals[0], def: c[c.length - 1], status: 'assumed', note: 'Scoped section only; no workflow/session set, single value used' };
+  if (none) return { status: 'ambiguous', note: 'Different values: ' + c.map(d => '[' + d.sec + ']=' + d.v).join(', ') + '. Set Workflow or Session.' };
+  return { status: 'noscope', note: 'Defined only in ' + c.map(d => '[' + d.sec + ']').join(', ') + '; none match this model' };
+}
+function mask(t) { return t.replace(/--[^\n]*|\/\*[\s\S]*?\*\/|'(?:[^']|'')*'|\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}|\{#[\s\S]*?#\}/g, x => x.replace(/[^\n]/g, ' ')); }
+function cteify(sql) {
+  const m = mask(sql), used = new Set(), items = new Map(), hits = [];
+  let x; const ce = /(?:\bwith(?:\s+recursive)?|,)\s*([A-Za-z_]\w*)\s+as\s*(?:not\s+materialized\s*|materialized\s*)?\(/gi;
+  while ((x = ce.exec(m))) used.add(x[1].toLowerCase());
+  const skip = i => {
+    if (/\bdistinct\s+$/i.test(m.slice(0, i))) return true;
+    let d = 0;
+    for (let k = i - 1; k >= 0; k--) { const c = m[k]; if (c === ')') d++; else if (c === '(') { if (d === 0) return /\b(extract|substring|trim|overlay|position)\s*$/i.test(m.slice(0, k)); d--; } }
+    return false;
+  };
+  const re = /\b(from|join)(\s+)((?:"[^"\n]+"|[A-Za-z_][\w$]*)(?:\.(?:"[^"\n]+"|[A-Za-z_][\w$]*)){1,2})(?!\s*\(|\.|[\w$"])/gi;
+  while ((x = re.exec(m))) { if (skip(x.index)) continue; const s = x.index + x[1].length + x[2].length; hits.push({ s, e: s + x[3].length }); }
+  if (!hits.length) return { sql, items: [] };
+  let out = sql;
+  hits.forEach(hh => {
+    const raw = sql.slice(hh.s, hh.e), parts = raw.split('.').map(p => p.replace(/"/g, '')), key = parts.join('.').toLowerCase();
+    if (!items.has(key)) {
+      const last = parts[parts.length - 1].replace(/\W/g, '_'); let n = last, i = 2;
+      while (used.has(n.toLowerCase())) { n = last + '_src' + (i > 2 ? i : ''); i++; }
+      used.add(n.toLowerCase()); items.set(key, { table: raw, cte: n, refs: 0 });
+    }
+    const it = items.get(key); it.refs++; hh.cte = it.cte;
+  });
+  for (let i = hits.length - 1; i >= 0; i--) out = out.slice(0, hits[i].s) + hits[i].cte + out.slice(hits[i].e);
+  const bodies = [...items.values()].map(c => c.cte + ' as (\n    select * from ' + c.table + '\n  )');
+  const k = /\b(with(?:\s+recursive)?|select)\b/i.exec(mask(out));
+  if (!k) return { sql, items: [] };
+  if (/^with/i.test(k[1])) { const p = k.index + k[0].length; out = out.slice(0, p) + '\n  ' + bodies.join(',\n  ') + ',' + out.slice(p); }
+  else out = out.slice(0, k.index) + 'with\n  ' + bodies.join(',\n  ') + '\n' + out.slice(k.index);
+  return { sql: out, items: [...items.values()] };
+}
+function mapModel(m, defs, base) {
+  const sm = /^--\s*session:\s*(\S+)/im.exec(m.text);
+  const ctx = { folder: base.folder, wf: base.wf, st: base.st || (sm && sm[1].toLowerCase() !== 'unknown' ? sm[1] : '') };
+  const cache = new Map();
+  const re = /\{\{-?\s*model_param\(\s*(['"])([^'"\n]+?)\1\s*\)\s*-?\}\}|\bmodel_param\(\s*(['"])([^'"\n]+?)\3\s*\)/g;
+  let mapped = m.text.replace(re, (all, q1, n1, q2, n2) => {
+    const name = n1 || n2, key = name.toLowerCase();
+    if (!cache.has(key)) cache.set(key, Object.assign({ name, occ: 0 }, resolve(key, defs, ctx)));
+    const r = cache.get(key); r.occ++;
+    if (r.value === undefined) return all;
+    return n1 ? r.value : "'" + r.value.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
+  });
+  const params = [...cache.values()], ok = params.filter(p => p.value !== undefined).length;
+  let ctes = []; if ($('useCte').checked) { const c = cteify(mapped); mapped = c.sql; ctes = c.items; }
+  const status = !params.length ? 'No parameters' : ok === params.length ? 'Mapped' : ok ? 'Partially mapped' : 'Unmapped';
+  return { name: m.name, path: m.path, original: m.text, mapped, params, ctes, ok, bad: params.length - ok, ctx, status, view: false };
+}
+
+$('go').onclick = async () => {
+  if (ctrlBusy) return; const errs = [];
+  const models = sqlFiles.map(f => ({ name: f.name, path: f.path, text: f.text }));
+  if (edSql.value.trim()) { const n = ($('pname').value.trim().replace(/\.sql$/i, '') || 'pasted_model') + '.sql'; models.push({ name: n, path: n, text: edSql.value }); }
+  const psrc = parFiles.map(f => ({ name: f.name, text: f.text }));
+  if (edPar.value.trim()) psrc.push({ name: 'pasted parameters', text: edPar.value });
+  if (!models.length) errs.push('Add at least one SQL model (paste it or choose files).');
+  if (!psrc.length) errs.push('Add at least one parameter file (paste it or choose files).');
+  if (errs.length) { showMsgs(errs, []); return; }
+  const pp = parseParams(psrc);
+  if (!pp.defs.length) { showMsgs(['No valid parameter definitions were found.'].concat(pp.errs), pp.warns); return; }
+  const warns = pp.errs.concat(pp.warns), base = { folder: $('cFolder').value.trim(), wf: $('cWf').value.trim(), st: $('cSt').value.trim() };
+  ctrlBusy = true; $('go').disabled = true; $('prog').style.display = 'block'; results = [];
+  for (let i = 0; i < models.length; i++) {
+    $('status').textContent = 'Mapping ' + (i + 1) + ' of ' + models.length + ': ' + models[i].name; $('pbar').style.width = (i / models.length * 100) + '%';
+    await new Promise(r => setTimeout(r, 0));
+    const r = mapModel(models[i], pp.defs, base); results.push(r);
+    if (!r.params.length) warns.push(r.name + ': no parameter references found');
+  }
+  $('pbar').style.width = '100%'; $('status').textContent = 'Done: ' + models.length + ' model(s) processed.';
+  ctrlBusy = false; $('go').disabled = false; sel = 0; showMsgs([], warns); renderResults();
+  $('res').scrollIntoView({ behavior: 'smooth' });
+};
+
+$('reset').onclick = () => {
+  sqlFiles = []; parFiles = []; results = []; edSql.value = ''; edPar.value = ''; list($('lSql'), sqlFiles); list($('lPar'), parFiles);
+  ['pname', 'cFolder', 'cWf', 'cSt'].forEach(i => $(i).value = ''); $('msgs').replaceChildren(); $('status').textContent = '';
+  $('prog').style.display = 'none'; $('res').style.display = 'none'; $('exp').style.display = 'none';
+};
+
+// ---------- results ----------
+const BC = s => s === 'Mapped' ? 'ok' : s === 'No parameters' ? 'none' : s === 'Unmapped' ? 'bad' : 'warn';
+function renderResults() {
+  $('res').style.display = 'block'; $('exp').style.display = 'block';
+  const bad = results.reduce((a, r) => a + r.bad, 0), bm = results.filter(r => r.bad).length;
+  $('banner').replaceChildren(bad ? h('div', { class: 'msg warn', style: 'margin:0 0 12px' }, h('b', {}, bad + ' parameter(s) unmapped in ' + bm + ' model(s). '), 'Unresolved references were left unchanged in the SQL. Review them before using the files.') : '');
+  $('nav').replaceChildren(...results.map((r, i) => h('button', { class: i === sel ? 'on' : '', onclick: () => { sel = i; renderResults(); } },
+    h('span', { class: 'nm', title: r.name }, r.name), h('span', { class: 'bg ' + BC(r.status) }, r.status))));
+  renderDetail(results[sel]);
+}
+function guard(msg, fn) {
+  if (!msg) { fn(); return; }
+  const ov = $('ov'); $('ovb').replaceChildren(h('b', {}, 'Unmapped parameters'), h('p', {}, msg),
+    h('div', { class: 'bar' }, h('button', { class: 'primary', onclick: () => { ov.style.display = 'none'; fn(); } }, 'Download anyway'), h('button', { onclick: () => ov.style.display = 'none' }, 'Cancel')));
+  ov.style.display = 'flex';
+}
+async function saveZip(files, zipName) {
+  if (!window.JSZip) { toast('The ZIP library did not load. Use COPY SQL instead.'); return; }
+  const z = new JSZip(), used = {};
+  files.forEach(f => { let p = f.path.replace(/^\/+/, ''); if (used[p]) p = p.replace(/(\.[^.]*)?$/, '_' + used[p] + '$1'); used[f.path.replace(/^\/+/, '')] = (used[f.path.replace(/^\/+/, '')] || 0) + 1; z.file(p, f.text); });
+  const blob = await z.generateAsync({ type: 'blob' });
+  try { const d = await claude.use('downloads'); if (!d) { toast('Downloads are unavailable here. Use COPY SQL.'); return; } await d.save({ filename: zipName, data: blob }); toast('Saved ' + zipName); }
+  catch (e) { toast(e && e.code === 'declined' ? 'Download cancelled' : 'Download failed: ' + ((e && (e.code || e.message)) || 'error')); }
+}
+async function saveFile(name, text) { try { const d = await claude.use('downloads'); await d.save({ filename: name, data: text }); toast('Saved ' + name); } catch (e) { toast('Download failed: ' + ((e && (e.code || e.message)) || 'error')); } }
+const unm = r => r.params.filter(p => p.value === undefined).map(p => p.name);
+
+function renderDetail(r) {
+  const d = $('detail'); d.replaceChildren();
+  const edM = h('div'), edO = h('div'), tot = r.params.reduce((a, p) => a + p.occ, 0);
+  const chk = h('input', { type: 'checkbox' });
+  const view = h('div', { style: r.view ? '' : 'display:none' });
+  d.append(
+    h('div', { style: 'display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center' }, h('b', {}, r.name), h('span', { class: 'bg ' + BC(r.status) }, r.status)),
+    h('div', { class: 'chips' }, h('span', { class: 'chip' }, 'Detected: ' + r.params.length + ' (' + tot + ' references)'), h('span', { class: 'chip' }, 'Mapped: ' + r.ok), h('span', { class: 'chip' }, 'Unmapped: ' + r.bad), h('span', { class: 'chip' }, 'Tables as CTEs: ' + r.ctes.length),
+      h('span', { class: 'chip' }, 'Context: ' + (r.ctx.folder || '–') + ' / ' + (r.ctx.wf || '–') + ' / ' + (r.ctx.st || '–'))),
+    h('div', { class: 'bar', style: 'margin:0 0 10px' },
+      h('button', { class: 'primary', onclick: () => copy(r.mapped) }, 'COPY SQL'),
+      h('button', { onclick: () => guard(r.bad ? r.name + ' still has unmapped parameters: ' + unm(r).join(', ') + '. They remain unchanged in the file.' : '', () => saveFile(r.name, r.mapped)) }, 'DOWNLOAD SQL'),
+      h('button', { onclick: () => { r.view = !r.view; view.style.display = r.view ? '' : 'none'; } }, 'VIEW MAPPING'),
+      h('label', { style: 'display:flex;gap:6px;align-items:center;margin:0 0 0 8px;font-weight:500' }, chk, 'Allow editing')),
+    h('label', {}, 'Final mapped SQL'), edM, view);
+  const m = mkEditor(edM, { value: r.mapped, readOnly: true, h: '420px', onInput: v => { r.mapped = v; } });
+  chk.onchange = () => m.setReadOnly(!chk.checked);
+  const rows = r.params.map(p => h('tr', {}, h('td', {}, p.name), h('td', {}, String(p.occ)), h('td', {}, p.value !== undefined ? p.value : '–'),
+    h('td', {}, p.def ? '[' + p.def.sec + '] ' + p.def.file : '–'),
+    h('td', {}, h('span', { class: 'bg ' + (p.value !== undefined ? (p.status === 'assumed' ? 'warn' : 'ok') : 'bad') }, p.value !== undefined ? 'Mapped' : 'Unmapped'), ' ' + p.note)));
+  view.append(h('label', { style: 'margin-top:14px' }, 'Parameter mapping summary'),
+    r.params.length ? h('div', { style: 'overflow-x:auto' }, h('table', {}, h('thead', {}, h('tr', {}, ['Parameter', 'Refs', 'Value', 'Matched section', 'Status'].map(x => h('th', {}, x)))), h('tbody', {}, rows))) : h('div', { class: 'meta' }, 'No model_param references in this file.'),
+    h('label', { style: 'margin-top:14px' }, 'Direct table references replaced by CTEs'),
+    r.ctes.length ? h('div', { style: 'overflow-x:auto' }, h('table', {}, h('thead', {}, h('tr', {}, ['Table', 'CTE name', 'Refs'].map(x => h('th', {}, x)))), h('tbody', {}, r.ctes.map(c => h('tr', {}, h('td', {}, c.table), h('td', {}, c.cte), h('td', {}, String(c.refs))))))) : h('div', { class: 'meta' }, 'None found (or the option is off).'),
+    h('label', { style: 'margin-top:14px' }, 'Original SQL (read-only, unchanged)'), edO);
+  mkEditor(edO, { value: r.original, readOnly: true, h: '420px' });
+}
+$('dlAll').onclick = () => {
+  const bad = results.reduce((a, r) => a + r.bad, 0);
+  guard(bad ? bad + ' parameter(s) remain unmapped across ' + results.filter(r => r.bad).length + ' model(s): ' + results.filter(r => r.bad).map(r => r.name + ' (' + unm(r).join(', ') + ')').join('; ') + '. They remain unchanged in the files.' : '',
+    () => { const rep = results.map(r => r.name + ': ' + r.status + ' | mapped ' + r.ok + ', unmapped ' + r.bad + (r.bad ? ' [' + unm(r).join(', ') + ']' : '')).join('\n');
+      saveZip(results.map(r => ({ path: r.path, text: r.mapped })).concat([{ path: 'mapping_summary.txt', text: rep + '\n' }]), 'mapped_sql_models.zip'); });
+};
+</script>
+</body>
+</html>
